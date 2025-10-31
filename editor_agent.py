@@ -26,7 +26,7 @@ class Editor_Agent:
                 "establece la variable de entorno GEMINI_API_KEY"
             )
         
-        # Cliente LLM con temperatura baja para edición precisa
+        # Cliente LLM
         self.cliente_llm = ChatGoogleGenerativeAI(
             model="gemini-2.5-flash",
             google_api_key=self._api_key,
@@ -51,7 +51,7 @@ class Editor_Agent:
         if not self.borrador:
             raise RuntimeError("¡Hey! Primero debes proporcionarme un borrador para revisar")
         
-        # El prompt que usará el agente para editar
+        # El prompt que usará el agente
         prompt = f"""
         Eres un editor experto en artículos de tecnología. Tu objetivo es revisar, corregir y finalizar un borrador de artículo,
         asegurando máxima calidad, coherencia y legibilidad.
@@ -83,7 +83,7 @@ class Editor_Agent:
         """
         
         try:
-            # Llamar al modelo usando invoke
+            # Llamar al modelo
             respuesta = self.cliente_llm.invoke(prompt)
             articulo_texto = respuesta.content.strip()
             

@@ -43,7 +43,7 @@ class Writer_Agent():
     def recibir_investigacion(self, datos):
         """Recibe y valida los datos de investigación en formato texto"""
         try:
-            # Si los datos son un string, los usamos directamente
+            # Si los datos son un string, se usan directamente
             if isinstance(datos, str):
                 datos = datos.strip()
             else:
@@ -62,11 +62,11 @@ class Writer_Agent():
     
     def redactar_borrador(self) -> dict:
         """Genera un borrador de artículo a partir de los datos de investigación"""
-        # Validamos que tengamos datos para trabajar
+        # Validar que existen datos para trabajar
         if not self.datos_investigacion:
             raise RuntimeError("¡Hey! Primero debes proporcionarme datos de investigación")
             
-        # El prompt que usará el agente para redactar
+        # El prompt del agente para redactar
         prompt = f"""
         Eres un redactor experto en artículos de tecnología. Tu objetivo es transformar los datos de investigación en un borrador de artículo atractivo y bien estructurado.
 
@@ -116,16 +116,16 @@ class Writer_Agent():
         """
         
         try:
-            # Llamamos al modelo usando invoke
+            # Llamar al modelo
             respuesta = self.cliente_llm.invoke(prompt)
             respuesta_texto = respuesta.content.strip()
             
             if not respuesta_texto:
                 raise RuntimeError("El modelo no generó ninguna respuesta")
                 
-            # Verificamos que el texto tenga el formato esperado
+            # Verificar que el texto tenga el formato esperado
             if "<ARTICULO>" in respuesta_texto and "</ARTICULO>" in respuesta_texto:
-                # Extraemos solo el contenido entre las etiquetas
+                # Extraer solo el contenido entre las etiquetas
                 contenido = respuesta_texto.split("<ARTICULO>")[1].split("</ARTICULO>")[0].strip()
                 
                 self.borrador = contenido

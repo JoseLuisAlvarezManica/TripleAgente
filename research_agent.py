@@ -9,7 +9,7 @@ import os
 from dotenv import load_dotenv
 from langchain_google_genai import ChatGoogleGenerativeAI
 
-# Importación de variables de entorno (útil si el usuario quiere usar .env)
+# Importación de variables de entorno
 load_dotenv()
 
 class Research_Agent():
@@ -28,7 +28,7 @@ class Research_Agent():
     import json as _json
     from datetime import datetime, timezone
 
-    # Obtener clave API (prioridad: parámetro -> entorno)
+    # Obtener clave API
     self._api_key = api_key or os.getenv('GEMINI_API_KEY')
     if not self._api_key:
       raise RuntimeError(
@@ -36,7 +36,7 @@ class Research_Agent():
         "establece la variable de entorno GEMINI_API_KEY"
       )
 
-    # Crear cliente LLM con la clave
+    # Crear cliente LLM
     self.cliente_llm = ChatGoogleGenerativeAI(
       model="gemini-2.5-flash",
       google_api_key=self._api_key,
@@ -50,14 +50,14 @@ class Research_Agent():
     self._timezone = timezone
 
   def realizar_prompt(self, contexto):
-    # Validamos que nos den un tema válido para investigar
+    # Validar un tema para investigar
     if not isinstance(contexto, str) or not contexto.strip():
       raise ValueError("Oye, necesito un tema válido para investigar (texto no vacío)")
 
     # Fecha de generación en ISO-8601 (UTC)
     fecha_iso = self._datetime.now(self._timezone.utc).isoformat()
 
-    # El prompt que usará el agente para investigar
+    # El prompt que usará el agente
     prompt = f"""
     Eres un asistente de investigación para un blog de tecnología. Tu objetivo es encontrar datos concretos, estadísticas y tendencias sobre: {contexto}.
 
@@ -104,13 +104,13 @@ class Research_Agent():
     # Intentar llamar al LLM de forma segura si está disponible
     if self.cliente_llm is not None:
       try:
-        # Usar invoke directamente con el prompt
+        # Llamar al agente
         respuesta = self.cliente_llm.invoke(prompt)
         respuesta_texto = respuesta.content.strip()
       except Exception as e:
         print(f"Error al obtener respuesta del modelo: {e}")
 
-    # Si obtuvimos texto del LLM y tiene el formato esperado
+    # Si se obtuvo texto del LLM y tiene el formato esperado
     if respuesta_texto and "<INVESTIGACION>" in respuesta_texto and "</INVESTIGACION>" in respuesta_texto:
       # Extraer solo el contenido entre las etiquetas
       self.resultado = respuesta_texto.split("<INVESTIGACION>")[1].split("</INVESTIGACION>")[0].strip()
@@ -120,9 +120,9 @@ class Research_Agent():
       raise RuntimeError("Error: No se pudo obtener una respuesta válida del modelo o el formato no es correcto")
 
   def entregar_json(self) -> str:
-    # No podemos entregar resultados si no se ha hecho la investigación
+    # No entregar resultados si no se ha hecho la investigación
     if self.resultado is None:
       raise RuntimeError("¡Hey! Primero debes llamar a realizar_prompt() para investigar algo")
     
-    # Devolvemos el texto directamente
+    # Devolver elresultados
     return self.resultado
